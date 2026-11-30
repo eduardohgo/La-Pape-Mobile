@@ -40,7 +40,7 @@ jobs:
         id: node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             frontend/package-lock.json
@@ -86,11 +86,17 @@ jobs:
         run: npx --no-install tsc --noEmit
 
       # 5. Pruebas del frontend e integracion
-      - name: Ejecutar pruebas del frontend
+      # Ejecutar toda la batería existente, no una lista fija de tres archivos.
+      # El glob incluirá también los nuevos *.test.cjs cuando su código se publique.
+      - name: Ejecutar todas las pruebas del frontend y generar JUnit
         id: pruebas_frontend
         if: ${{ !cancelled() && steps.dependencias_frontend.outcome == 'success' }}
         working-directory: frontend
-        run: npm run test:ci
+        run: |
+          mkdir -p ../reportes/ci
+          rm -f ../reportes/ci/frontend.xml
+          npx --no-install tsc --project tsconfig.test.json
+          node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=../reportes/ci/frontend.xml test/*.test.cjs
 
       - name: Ejecutar prueba de integracion
         id: pruebas_integracion
