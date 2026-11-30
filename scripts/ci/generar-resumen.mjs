@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const checks = [
   { id: 'repositorio', name: 'Descarga del repositorio' },
-  { id: 'node', name: 'Configuracion de Node.js 22' },
+  { id: 'node', name: 'Configuracion de Node.js 24' },
   { id: 'dependencias_backend', name: 'Dependencias del backend' },
   { id: 'dependencias_frontend', name: 'Dependencias del frontend' },
   { id: 'sintaxis_backend', name: 'Sintaxis del backend' },
@@ -57,6 +57,7 @@ export function generateSummary({ steps, simulated = false, reportDir, stepSumma
   lines.push('',
     'SUCCESS describe el codigo de salida del comando. Los casos aprobados, fallidos, omitidos o pendientes y sus detalles se consultan en los XML nativos y en los logs; no se contabilizan omisiones como aprobaciones.',
     'Un XML ausente no se sustituye por uno de exito. Si el comando termino correctamente pero no produjo su XML, el paso de resumen tambien falla.',
+    'El frontend ejecuta todos los archivos test/*.test.cjs incluidos en el commit publicado; pruebas solo presentes en una computadora no aparecen en Actions.',
     'La integracion HTTP utiliza Express local y /health; no acredita consultas a Neon ni aceptacion de interfaz en iPhone.',
     'Descargar los XML y este resumen desde Artifacts. El resultado definitivo del workflow tambien incluye el paso de publicacion: comprobar su estado en Actions.', '');
   if (simulated) lines.push('**SIMULACION:** el fallo intencional debe dejar el workflow en rojo. No representa un defecto de la aplicacion ni se suma a sus pruebas reales.', '');
