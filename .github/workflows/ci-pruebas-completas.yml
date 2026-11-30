@@ -1,4 +1,5 @@
-name: CI - Pruebas completas La Pape Mobile
+name: La Pape Mobile - Pruebas automatizadas
+run-name: Validación integral de frontend, backend e integración
 
 on:
   push:
@@ -17,7 +18,7 @@ permissions:
 
 jobs:
   suite-completa:
-    name: Backend, frontend e integracion (Tigre10)
+    name: Validación de frontend, backend e integración
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -73,7 +74,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pruebas-tigre10-${{ github.run_id }}-${{ github.run_attempt }}
+          name: reportes-pruebas-la-pape-mobile-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             reportes/ci/backend.xml
             reportes/ci/frontend.xml
