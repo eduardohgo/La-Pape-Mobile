@@ -1,0 +1,84 @@
+name: La Pape Mobile - Pruebas automatizadas
+run-name: Validación integral de frontend, backend e integración
+
+on:
+  push:
+    branches:
+      - staging/jwt-arco-tigre10
+      - ci/staging-pruebas-171-20261130
+  pull_request:
+    branches:
+      - staging/jwt-arco-tigre10
+      - develop
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  suite-completa:
+    name: Validación de frontend, backend e integración
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar codigo del commit evaluado
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js 24 (Argon2id)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Instalar backend con lockfile
+        working-directory: backend
+        run: npm ci
+
+      - name: Instalar frontend con lockfile
+        working-directory: frontend
+        run: npm ci
+
+      - name: Comprobar sintaxis backend
+        working-directory: backend
+        run: npm run check
+
+      - name: Pruebas del backend - suite completa
+        working-directory: backend
+        run: npm run test:ci
+
+      - name: Analisis ESLint frontend
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Verificacion TypeScript frontend
+        working-directory: frontend
+        run: npx --no-install tsc --noEmit
+
+      - name: Pruebas del frontend - 13 archivos y JUnit
+        working-directory: frontend
+        run: npm run test:ci
+
+      - name: Pruebas de integracion con Express local
+        working-directory: frontend
+        run: npm run test:integration:ci
+
+      - name: Generar resumen con resultados reales de JUnit
+        if: always()
+        run: node scripts/ci/resumir-junit.cjs
+
+      - name: Adjuntar reportes de pruebas descargables
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-pruebas-la-pape-mobile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            reportes/ci/backend.xml
+            reportes/ci/frontend.xml
+            reportes/ci/integracion.xml
+            reportes/ci/resumen.md
+          if-no-files-found: warn
+          retention-days: 14
